@@ -40,6 +40,8 @@ def faithfulness_dict(r: FaithfulnessReport) -> dict:
         "not_applicable": r.not_applicable,
         "comprehensive_label": r.comprehensive_label,
         "comprehensive_flipped": r.comprehensive_flipped,
+        "sufficient": r.sufficient,
+        "sufficiency_label": r.sufficiency_label,
         "necessary": [c.quote for c in r.necessary],
         "decorative": [c.quote for c in r.decorative],
         "probes": [
@@ -128,6 +130,7 @@ def batch_item_dict(item: BatchItem) -> dict:
         return {
             "document": item.document,
             "label": item.label,
+            "sufficient": item.sufficient,
             "grounded": checks["grounded"],
             "faithful": checks.get("faithful"),  # None: the test did not apply
             "robust": checks["robust"],
@@ -148,6 +151,7 @@ def batch_dict(r: BatchReport) -> dict:
         "trustworthy_rate": r.trustworthy_rate,
         "faithful_applicable": r.applicable("faithful"),
         "fully_audited": r.fully_audited,
+        "sufficiency": {"sufficient": r.sufficiency[0], "tested": r.sufficiency[1]},
         "labels": r.label_counts,
         "intervals_95": {
             name: list(r.interval(name))

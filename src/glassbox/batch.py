@@ -68,6 +68,14 @@ class BatchItem:
     saved: dict[str, bool] | None = None
     backend_error: bool = False
     saved_label: str | None = None  # the verdict, for an item restored from a checkpoint
+    saved_sufficient: bool | None = None
+
+    @property
+    def sufficient(self) -> bool | None:
+        """Sufficiency result (informational), or None where it did not run."""
+        if self.report is not None:
+            return self.report.faithfulness.sufficient
+        return self.saved_sufficient
 
     @property
     def label(self) -> str | None:
@@ -195,6 +203,12 @@ class BatchReport:
     def trustworthy_rate(self) -> float:
         return _rate(self._flags("trustworthy"))
 
+    @property
+    def sufficiency(self) -> tuple[int, int]:
+        """``(sufficient, tested)`` across the batch. Informational: not in trustworthy."""
+        flags = [item.sufficient for item in self.scored if item.sufficient is not None]
+        return sum(flags), len(flags)
+
     def interval(self, name: str) -> tuple[float, float]:
         """95% Wilson interval for ``grounded``/``faithful``/``robust``/``trustworthy``."""
         flags = self._flags(name)
@@ -256,7 +270,12 @@ def _restore(document: str, record: dict) -> BatchItem:
         return BatchItem(document=document, report=None, error=record["error"])
     saved = {name: bool(record["checks"][name]) for name in CHECKS if name in record["checks"]}
     return BatchItem(
-        document=document, report=None, error=None, saved=saved, saved_label=record.get("label")
+        document=document,
+        report=None,
+        error=None,
+        saved=saved,
+        saved_label=record.get("label"),
+        saved_sufficient=record.get("sufficient"),
     )
 
 
@@ -330,6 +349,7 @@ def run_batch(
                         "error": item.error,
                         "checks": item.checks,
                         "label": item.label,
+                        "sufficient": item.sufficient,
                     }
                     sink.write(json.dumps(record) + "\n")
                     sink.flush()

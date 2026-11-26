@@ -26,6 +26,13 @@ this project uses [semantic versioning](https://semver.org). Built over 2026-10 
   default label.
 
 ### Added
+- **Sufficiency (ERASER), for information.** Where the erasure test applies,
+  one more call shows the model only its cited quotes (joined with `...`) and
+  records whether the label stays: `FaithfulnessReport.sufficient` /
+  `sufficiency_label`, a `sufficient:` line in `probe` and `audit`, a count in
+  `batch` (`sufficiency` in `--json`, kept in checkpoints) and on the web page.
+  Not part of `faithful` or `trustworthy`. `analyze(..., sufficiency=False)`
+  skips it.
 - **What the model misses, not only how its verdicts hold up.** `calibrate`
   reports `caught` (real findings given the right label) and `false alarms`
   (default-label documents flagged), plus recall per label (`detection`,

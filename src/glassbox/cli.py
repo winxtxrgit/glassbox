@@ -513,7 +513,25 @@ def _render_faithfulness(report: FaithfulnessReport) -> str:
             "faithful:   NO - the verdict survives with all cited evidence erased. "
             "Its stated reasons are post-hoc, not load-bearing."
         )
+    sufficiency = _sufficiency_line(report)
+    if sufficiency:
+        lines.append(sufficiency)
     return "\n".join(lines)
+
+
+def _sufficiency_line(report: FaithfulnessReport) -> str | None:
+    if report.sufficient is None:
+        return None
+    if report.sufficient:
+        return (
+            f"sufficient: YES - shown only its quotes, the model still says "
+            f"'{report.verdict.label}' (info only, not part of trust)"
+        )
+    return (
+        f"sufficient: NO - shown only its quotes, the model says "
+        f"'{report.sufficiency_label}'; the verdict also leaned on text it did not cite "
+        "(info only, not part of trust)"
+    )
 
 
 def _render_consistency(report: ConsistencyReport) -> str:
@@ -644,6 +662,9 @@ def _render_audit(report: AuditReport) -> str:
     else:
         f = "FAIL - the verdict survives with its evidence erased (post-hoc)"
     lines.append(f"faithful:   {f}")
+    sufficiency = _sufficiency_line(report.faithfulness)
+    if sufficiency:
+        lines.append(sufficiency)
 
     if not report.consistency.testable:
         r = "FAIL - no edit changed the document"
@@ -693,6 +714,12 @@ def _render_batch(report) -> str:
         row("robust", report.robust_rate),
         row("trustworthy", report.trustworthy_rate),
     ]
+    sufficient, tested = report.sufficiency
+    if tested:
+        lines.append(
+            f"  {'sufficient:':<13} {sufficient}/{tested}  (quotes alone give the same label; "
+            "info only, not part of trustworthy)"
+        )
     counts = report.label_counts
     if counts:
         lines += ["", "  verdicts:     " + ", ".join(f"{n} {label}" for label, n in counts.items())]

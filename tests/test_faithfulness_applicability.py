@@ -115,7 +115,7 @@ def test_a_single_citation_costs_one_erasure_call_not_two():
     document = f"{PHRASE} now"
     verdict = triage(document, backend, DEFAULT_POLICY)
     backend.calls.clear()
-    analyze(document, backend, DEFAULT_POLICY, verdict=verdict)
+    analyze(document, backend, DEFAULT_POLICY, verdict=verdict, sufficiency=False)
     assert len(backend.calls) == 1  # "erase it" and "erase all" are the same text
 
 

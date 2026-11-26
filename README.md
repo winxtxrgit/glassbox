@@ -55,6 +55,7 @@ verdict:    suspicious (confidence 0.90)
 
 grounded:   PASS - every cited span exists in the document
 faithful:   PASS - erasing the cited evidence flips the verdict
+sufficient: YES - shown only its quotes, the model still says 'suspicious' (info only, not part of trust)
 robust:     FAIL - a meaning-preserving edit flipped the decision (lowercase)
 
 trust:      2/3 checks passed - treat this verdict with caution.
@@ -200,6 +201,8 @@ faithful:   YES - erasing all cited evidence flips the verdict to 'benign'.
 ```
 
 Run it for real with `glassbox probe email.txt`. A model that keeps its verdict no matter which cited span you erase is rationalizing, not explaining — and `probe` says so (`faithful: NO`, exit code `1`). This is the erasure idea from rationale-faithfulness research (ERASER's *comprehensiveness*), applied to a black-box model through its own output.
+
+`probe` and `audit` also run the mirror test, ERASER's *sufficiency*: show the model only the quotes it cited, joined with `...`, and re-decide. `sufficient: YES` means the quotes alone carry the label. `NO` means the verdict also leaned on text it did not cite. It costs one more call per tested verdict and is shown for information only: it is not part of `faithful` or `trustworthy`, because a model can be right for reasons a short quote cannot hold on its own. `batch` reports how many tested verdicts were sufficient.
 
 The test only means something for a verdict that rests on what the document *says*. A `benign` verdict rests on what it *doesn't* say: nothing in it is a threat, so no erasure should flip it. For such default-label verdicts (`--default-label`, `benign` for the built-in task) faithfulness is reported as **N/A**, costs no model calls, and is left out of the faithful rate. A `benign` verdict that quotes nothing also counts as grounded, since it made nothing up. The same N/A applies when the cited evidence is the whole document, because erasing it leaves an empty input and whatever the model says about nothing is not a reason. `batch` reports each lens over the documents it applies to and prints a 95% confidence interval next to every rate.
 

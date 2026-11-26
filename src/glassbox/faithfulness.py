@@ -12,6 +12,13 @@ This is the erasure idea from rationale-faithfulness work (ERASER's
 comprehensiveness), applied to a black-box model through its own API: we can't
 see the weights, but we *can* see whether the output moves when the cited
 evidence is taken away.
+
+The mirror test is **sufficiency** (also from ERASER): show the model *only*
+the cited evidence and re-decide. The same label means the quotes alone carry
+the decision; a different one means the verdict leaned on text the model did
+not cite. Sufficiency is reported next to the erasure test but is not part of
+``faithful`` or ``trustworthy``: it costs one more call, and a model can be
+right for reasons a short quote cannot hold on its own.
 """
 
 from __future__ import annotations
@@ -35,6 +42,24 @@ def ablate(document: str, spans: list[tuple[int, int]]) -> str:
         if 0 <= start <= end <= len(result):
             result = result[:start] + result[end:]
     return result
+
+
+EVIDENCE_GAP = " ... "
+
+
+def keep_only(document: str, spans: list[tuple[int, int]]) -> str:
+    """Return just the ``(start, end)`` spans of *document*, in order.
+
+    Overlapping spans are merged; separate ones are joined with
+    :data:`EVIDENCE_GAP` so the model can see that text was left out.
+    """
+    merged: list[list[int]] = []
+    for start, end in sorted(s for s in spans if 0 <= s[0] <= s[1] <= len(document)):
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return EVIDENCE_GAP.join(document[start:end] for start, end in merged)
 
 
 @dataclass(frozen=True)
@@ -62,6 +87,11 @@ class FaithfulnessReport:
     comprehensive_flipped: bool
     # Why the erasure test says nothing about this verdict, or None when it does.
     not_applicable: str | None = None
+    # Sufficiency: the label given the cited evidence alone, and whether it is
+    # the original label. None when the test did not run (the erasure test was
+    # N/A, or nothing grounded was cited).
+    sufficiency_label: str | None = None
+    sufficient: bool | None = None
 
     @property
     def testable(self) -> bool:
@@ -106,6 +136,7 @@ def analyze(
     backend: Backend,
     policy: Policy = DEFAULT_POLICY,
     verdict: Verdict | None = None,
+    sufficiency: bool = True,
 ) -> FaithfulnessReport:
     """Probe the counterfactual faithfulness of a verdict on *document*.
 
@@ -113,6 +144,9 @@ def analyze(
     with every grounded span erased together. Only verified citations are tested
     — you cannot erase evidence that was never in the document. Pass a precomputed
     *verdict* to avoid an extra model call.
+
+    With ``sufficiency=True`` (the default) and an applicable test, one more call
+    shows the model only the cited evidence; see :attr:`FaithfulnessReport.sufficient`.
     """
     if verdict is None:
         verdict = triage(document, backend, policy)
@@ -171,12 +205,19 @@ def analyze(
         comprehensive_label = verdict.label
         comprehensive_flipped = False
 
+    sufficiency_label = None
+    if sufficiency and verified and not_applicable is None:
+        evidence_only = keep_only(document, [(c.start, c.end) for c in verified])
+        sufficiency_label = decide(evidence_only).label
+
     return FaithfulnessReport(
         verdict=verdict,
         probes=probes,
         comprehensive_label=comprehensive_label,
         comprehensive_flipped=comprehensive_flipped,
         not_applicable=not_applicable,
+        sufficiency_label=sufficiency_label,
+        sufficient=None if sufficiency_label is None else sufficiency_label == verdict.label,
     )
 
 

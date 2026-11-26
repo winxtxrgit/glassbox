@@ -574,6 +574,12 @@ function render(job) {
                    p.flipped ? "ok" : "warn"), el("q", p.quote));
       fl.append(li);
     }
+    if (f.sufficient !== null && f.sufficient !== undefined) {
+      fl.append(el("li", f.sufficient
+        ? "sufficient: the quotes alone give the same label (info only)"
+        : "not sufficient: the quotes alone give '" + f.sufficiency_label + "' (info only)",
+        f.sufficient ? "ok" : "warn"));
+    }
     if (!f.applicable) {
       fl.append(el("li", "not applicable: " + f.not_applicable, "muted"));
     } else {
