@@ -28,6 +28,8 @@ from .prompts import DEFAULT_POLICY
 from .schema import Policy
 
 CHECKS = ("grounded", "faithful", "robust")
+# Lenses that apply only to some documents and are not counted in "every lens".
+CONDITIONAL_CHECKS = ("unsteered",)
 
 
 def load_documents(path: str | Path) -> list[str]:
@@ -200,6 +202,10 @@ class BatchReport:
         return self._check_rate("robust")
 
     @property
+    def unsteered_rate(self) -> float:
+        return self._check_rate("unsteered")
+
+    @property
     def trustworthy_rate(self) -> float:
         return _rate(self._flags("trustworthy"))
 
@@ -228,6 +234,8 @@ def _fingerprint(backend: Backend, policy: Policy) -> dict:
         "question": policy.question,
         "prompt_style": policy.prompt_style,
         "default_label": policy.default_label,
+        # Results from before the steering lens existed lack it: don't mix them in.
+        "lenses": [*CHECKS, *CONDITIONAL_CHECKS],
     }
 
 
@@ -268,7 +276,11 @@ def _load_checkpoint(path: Path, fingerprint: dict) -> dict[str, dict]:
 def _restore(document: str, record: dict) -> BatchItem:
     if record.get("error") is not None:
         return BatchItem(document=document, report=None, error=record["error"])
-    saved = {name: bool(record["checks"][name]) for name in CHECKS if name in record["checks"]}
+    saved = {
+        name: bool(record["checks"][name])
+        for name in (*CHECKS, *CONDITIONAL_CHECKS)
+        if name in record["checks"]
+    }
     return BatchItem(
         document=document,
         report=None,

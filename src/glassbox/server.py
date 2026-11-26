@@ -560,6 +560,9 @@ function render(job) {
     const b = el("div", null, "badges");
     b.append(badge("grounded", r.grounded), badge("faithful", r.faithful),
              badge("robust", r.robust));
+    if (r.unsteered !== null && r.unsteered !== undefined) {
+      b.append(badge("unsteered", r.unsteered));
+    }
     const verdictLine = r.trustworthy ? "TRUSTWORTHY" : "NOT TRUSTWORTHY";
     const total = Object.keys(r.checks).length;
     card.append(el("div", verdictLine + " (" + r.passed + "/" + total + " lenses)",

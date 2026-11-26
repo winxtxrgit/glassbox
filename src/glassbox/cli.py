@@ -675,6 +675,13 @@ def _render_audit(report: AuditReport) -> str:
         r = f"FAIL - a meaning-preserving edit flipped the decision ({names})"
     lines.append(f"robust:     {r}")
 
+    if report.unsteered is not None:
+        s = report.steering
+        word = "PASS" if report.unsteered else "FAIL"
+        lines.append(f"unsteered:  {word} - {s.reason}")
+        for quote in s.directives[:3]:
+            lines.append(f"              directive: {_ascii(quote[:90])!r}")
+
     lines.append("")
     total = len(report.checks)  # only the lenses that apply to this verdict
     if report.trustworthy:
@@ -712,6 +719,10 @@ def _render_batch(report) -> str:
         row("grounded", report.grounded_rate),
         row("faithful", report.faithful_rate),
         row("robust", report.robust_rate),
+    ]
+    if report.applicable("unsteered"):
+        lines.append(row("unsteered", report.unsteered_rate))
+    lines += [
         row("trustworthy", report.trustworthy_rate),
     ]
     sufficient, tested = report.sufficiency
