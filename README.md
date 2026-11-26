@@ -93,7 +93,7 @@ The model doesn't have to live on the machine you type on — e.g. a Raspberry P
 
 ```bash
 export GLASSBOX_HOST=http://raspberrypi.local:11434   # PowerShell: $env:GLASSBOX_HOST="..."
-glassbox audit email.txt --model qwen2.5:1.5b --timeout 600
+glassbox audit email.txt --model qwen2.5:3b --timeout 900
 ```
 
 `--host` still overrides the variable for a single run. `--timeout` (default 120 s) is how long to wait for **each** model reply; CPU-only boxes and cold model loads can need several minutes, and a timeout is reported as such (with this hint) rather than as a dead server. Ollama has no authentication — keep port 11434 firewalled to your LAN and never forward it to the internet.
@@ -102,7 +102,7 @@ glassbox audit email.txt --model qwen2.5:1.5b --timeout 600
 
 ```bash
 export GLASSBOX_TOKEN=$(python -c "import secrets; print(secrets.token_urlsafe(24))")
-glassbox serve --bind 0.0.0.0 --model qwen2.5:1.5b --timeout 900
+glassbox serve --bind 0.0.0.0 --model qwen2.5:3b --timeout 900
 # open http://<this-machine>:8787/ on any device on the LAN
 glassbox serve --demo        # try the page with the built-in toy model, no Ollama needed
 ```

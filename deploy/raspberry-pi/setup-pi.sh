@@ -9,14 +9,14 @@
 # Settings (override with env vars):
 #   LAN_CIDR   subnet allowed to reach the Pi        (default: detected, e.g. 192.168.1.0/24)
 #   MODELS     models to pull                         (default: "qwen2.5:1.5b qwen2.5:3b")
-#   SERVE_MODEL model the web server uses             (default: qwen2.5:1.5b)
+#   SERVE_MODEL model the web server uses             (default: qwen2.5:3b)
 #   GLASSBOX_SOURCE what pipx installs                (default: the GitHub repo)
 #   SKIP_UFW=1 leave the firewall alone
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODELS="${MODELS:-qwen2.5:1.5b qwen2.5:3b}"
-SERVE_MODEL="${SERVE_MODEL:-qwen2.5:1.5b}"
+SERVE_MODEL="${SERVE_MODEL:-qwen2.5:3b}"
 GLASSBOX_SOURCE="${GLASSBOX_SOURCE:-git+https://github.com/winxtxrgit/glassbox}"
 RUN_USER="$(id -un)"
 RUN_HOME="$HOME"
