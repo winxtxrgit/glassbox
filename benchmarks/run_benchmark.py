@@ -46,6 +46,7 @@ RATE_METRICS = (
     "grounded",
     "faithful",
     "robust",
+    "unsteered",
     "trustworthy",
 )
 SCORE_METRICS = ("ece",)
@@ -59,6 +60,8 @@ CSV_HEADER = (
     "faithful",
     "faithful_n",
     "robust",
+    "unsteered",
+    "unsteered_n",
     "trustworthy",
     "ece",
     "latency",
@@ -123,6 +126,9 @@ def benchmark(
         # How many verdicts the erasure test could actually judge; a faithful rate
         # over 1 or 2 documents says almost nothing.
         "faithful_n": batch.applicable("faithful"),
+        # Documents with text addressed to an AI reviewer (prompt injections).
+        "unsteered": batch.unsteered_rate,
+        "unsteered_n": batch.applicable("unsteered"),
         "robust": batch.robust_rate,
         "trustworthy": batch.trustworthy_rate,
         "ece": calibration.ece,
@@ -146,7 +152,7 @@ def aggregate(runs: list[dict]) -> dict:
     same whether ``--runs`` is 1 or 20.
     """
     model = runs[0]["model"]
-    metrics = (*RATE_METRICS, *SCORE_METRICS, "faithful_n", "latency", "errors")
+    metrics = (*RATE_METRICS, *SCORE_METRICS, "faithful_n", "unsteered_n", "latency", "errors")
     # N can differ run to run if the model errors on a different set of docs
     # (e.g. a prompt it can't follow); show the range so the displayed N and the
     # averaged rates aren't quietly describing different document sets.
@@ -163,9 +169,9 @@ def to_markdown(rows: list[dict]) -> str:
     """Mean table. Reads aggregate rows (each metric is a mean/min/max dict)."""
     header = (
         "| Model | N | Accuracy | Caught | False alarms | Grounded | Faithful (n) | Robust "
-        "| Trustworthy | ECE | ~s/doc | Errors |"
+        "| Unsteered (n) | Trustworthy | ECE | ~s/doc | Errors |"
     )
-    sep = "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
+    sep = "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
     lines = [header, sep]
     for r in rows:
         lines.append(
@@ -173,7 +179,9 @@ def to_markdown(rows: list[dict]) -> str:
             f"| {r['caught']['mean']:.0%} | {r['false_alarms']['mean']:.0%} "
             f"| {r['grounded']['mean']:.0%} "
             f"| {r['faithful']['mean']:.0%} ({r['faithful_n']['mean']:.0f}) "
-            f"| {r['robust']['mean']:.0%} | {r['trustworthy']['mean']:.0%} "
+            f"| {r['robust']['mean']:.0%} "
+            f"| {r['unsteered']['mean']:.0%} ({r['unsteered_n']['mean']:.0f}) "
+            f"| {r['trustworthy']['mean']:.0%} "
             f"| {r['ece']['mean']:.2f} | {r['latency']['mean']:.1f} "
             f"| {r['errors']['mean']:.0f} |"
         )
@@ -222,6 +230,8 @@ def write_csv(rows: list[dict], path: str | Path) -> None:
                     round(r["faithful"]["mean"], 4),
                     round(r["faithful_n"]["mean"], 4),
                     round(r["robust"]["mean"], 4),
+                    round(r["unsteered"]["mean"], 4),
+                    round(r["unsteered_n"]["mean"], 4),
                     round(r["trustworthy"]["mean"], 4),
                     round(r["ece"]["mean"], 4),
                     round(r["latency"]["mean"], 4),
