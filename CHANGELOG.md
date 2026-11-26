@@ -26,6 +26,17 @@ this project uses [semantic versioning](https://semver.org). Built over 2026-10 
   default label.
 
 ### Added
+- **What the model misses, not only how its verdicts hold up.** `calibrate`
+  reports `caught` (real findings given the right label) and `false alarms`
+  (default-label documents flagged), plus recall per label (`detection`,
+  `false_alarms`, `per_label_recall` in `--json`; `CalibrationReport.detection`
+  and friends). `batch` shows the verdict mix and how many verdicts every lens
+  judged (`labels`, `fully_audited`, per-item `label`), with a note when the
+  trustworthy rate rests on default-label verdicts that skip faithfulness. Found
+  on a Raspberry Pi run where every small model leaned `benign` and the one that
+  missed the most threats posted the best trustworthy rate. The benchmark table
+  gains Caught, False alarms and the faithful denominator. Checkpoints now store
+  each verdict's label; older checkpoints still load.
 - **Audit your own classification task**: `--labels A,B,...`, `--question TEXT`
   and `--default-label LABEL` on every model command (`audit`, `triage`, `probe`,
   `stress`, `calibrate`, `batch`, `serve`), e.g. `--labels spam,ham --question

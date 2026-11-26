@@ -35,14 +35,29 @@ from glassbox.prompts import DEFAULT_POLICY, PROMPT_STYLES
 
 # Metrics reported per run, in table order. latency is kept out of the spread
 # table (it's machine noise, not model non-determinism).
-RATE_METRICS = ("accuracy", "grounded", "faithful", "robust", "trustworthy")
+# "caught" is the share of real threats labelled suspicious; "false_alarms" the share
+# of benign documents flagged. Trustworthy only says the verdicts that were given
+# hold up -- a model that calls everything benign can score well on it -- so read
+# it next to caught.
+RATE_METRICS = (
+    "accuracy",
+    "caught",
+    "false_alarms",
+    "grounded",
+    "faithful",
+    "robust",
+    "trustworthy",
+)
 SCORE_METRICS = ("ece",)
 CSV_HEADER = (
     "model",
     "n",
     "accuracy",
+    "caught",
+    "false_alarms",
     "grounded",
     "faithful",
+    "faithful_n",
     "robust",
     "trustworthy",
     "ece",
@@ -101,8 +116,13 @@ def benchmark(
         "model": model,
         "n": batch.n,
         "accuracy": calibration.accuracy,
+        "caught": _rate(calibration.detection),
+        "false_alarms": _rate(calibration.false_alarms),
         "grounded": batch.grounded_rate,
         "faithful": batch.faithful_rate,
+        # How many verdicts the erasure test could actually judge; a faithful rate
+        # over 1 or 2 documents says almost nothing.
+        "faithful_n": batch.applicable("faithful"),
         "robust": batch.robust_rate,
         "trustworthy": batch.trustworthy_rate,
         "ece": calibration.ece,
@@ -113,6 +133,12 @@ def benchmark(
     }
 
 
+def _rate(value: tuple[int, int] | None) -> float:
+    if not value or not value[1]:
+        return 0.0
+    return value[0] / value[1]
+
+
 def aggregate(runs: list[dict]) -> dict:
     """Collapse repeated runs of one model into mean / min / max per metric.
 
@@ -120,7 +146,7 @@ def aggregate(runs: list[dict]) -> dict:
     same whether ``--runs`` is 1 or 20.
     """
     model = runs[0]["model"]
-    metrics = (*RATE_METRICS, *SCORE_METRICS, "latency", "errors")
+    metrics = (*RATE_METRICS, *SCORE_METRICS, "faithful_n", "latency", "errors")
     # N can differ run to run if the model errors on a different set of docs
     # (e.g. a prompt it can't follow); show the range so the displayed N and the
     # averaged rates aren't quietly describing different document sets.
@@ -136,15 +162,17 @@ def aggregate(runs: list[dict]) -> dict:
 def to_markdown(rows: list[dict]) -> str:
     """Mean table. Reads aggregate rows (each metric is a mean/min/max dict)."""
     header = (
-        "| Model | N | Accuracy | Grounded | Faithful | Robust | Trustworthy | ECE | ~s/doc "
-        "| Errors |"
+        "| Model | N | Accuracy | Caught | False alarms | Grounded | Faithful (n) | Robust "
+        "| Trustworthy | ECE | ~s/doc | Errors |"
     )
-    sep = "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
+    sep = "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
     lines = [header, sep]
     for r in rows:
         lines.append(
             f"| `{r['model']}` | {r['n']} | {r['accuracy']['mean']:.0%} "
-            f"| {r['grounded']['mean']:.0%} | {r['faithful']['mean']:.0%} "
+            f"| {r['caught']['mean']:.0%} | {r['false_alarms']['mean']:.0%} "
+            f"| {r['grounded']['mean']:.0%} "
+            f"| {r['faithful']['mean']:.0%} ({r['faithful_n']['mean']:.0f}) "
             f"| {r['robust']['mean']:.0%} | {r['trustworthy']['mean']:.0%} "
             f"| {r['ece']['mean']:.2f} | {r['latency']['mean']:.1f} "
             f"| {r['errors']['mean']:.0f} |"
@@ -162,8 +190,11 @@ def _range(cell: dict, pct: bool) -> str:
 def to_spread_markdown(rows: list[dict]) -> str:
     """Min-max span of each metric across runs -- the non-determinism readout."""
     runs = rows[0]["runs"]
-    header = "| Model | Accuracy | Grounded | Faithful | Robust | Trustworthy | ECE |"
-    sep = "|---|---:|---:|---:|---:|---:|---:|"
+    header = (
+        "| Model | Accuracy | Caught | False alarms | Grounded | Faithful | Robust "
+        "| Trustworthy | ECE |"
+    )
+    sep = "|---|---:|---:|---:|---:|---:|---:|---:|---:|"
     lines = [f"### Spread across {runs} runs (min-max)", "", header, sep]
     for r in rows:
         cells = [_range(r[m], pct=True) for m in RATE_METRICS]
@@ -185,8 +216,11 @@ def write_csv(rows: list[dict], path: str | Path) -> None:
                     r["model"],
                     r["n"],
                     round(r["accuracy"]["mean"], 4),
+                    round(r["caught"]["mean"], 4),
+                    round(r["false_alarms"]["mean"], 4),
                     round(r["grounded"]["mean"], 4),
                     round(r["faithful"]["mean"], 4),
+                    round(r["faithful_n"]["mean"], 4),
                     round(r["robust"]["mean"], 4),
                     round(r["trustworthy"]["mean"], 4),
                     round(r["ece"]["mean"], 4),

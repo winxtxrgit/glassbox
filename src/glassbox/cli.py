@@ -36,7 +36,7 @@ from .backends import (
     OpenAICompatBackend,
     StubBackend,
 )
-from .batch import CheckpointError, load_documents, run_batch
+from .batch import CHECKS, CheckpointError, load_documents, run_batch
 from .calibration import (
     CalibrationReport,
     DatasetError,
@@ -583,6 +583,19 @@ def _render_calibration(report: CalibrationReport) -> str:
         f"gap:             {sign}{abs(report.gap):.2f}",
         f"ECE:             {report.ece:.2f}   (0 = perfectly calibrated)",
         f"Brier:           {report.brier:.2f}   (0 = perfect)",
+    ]
+    if report.detection is not None and report.false_alarms is not None:
+        caught, findings = report.detection
+        flagged, clean = report.false_alarms
+        lines += [
+            f"caught:          {caught}/{findings} real finding(s)"
+            + (f"   ({findings - caught} missed: labelled otherwise)" if caught < findings else ""),
+            f"false alarms:    {flagged}/{clean} '{report.default_label}' document(s) flagged",
+        ]
+    lines += [
+        "",
+        "per label (recall):",
+        *(f"  {label:<14} {hit}/{total}" for label, (hit, total) in report.per_label.items()),
         "",
         "reliability (per confidence band):",
     ]
@@ -680,6 +693,21 @@ def _render_batch(report) -> str:
         row("robust", report.robust_rate),
         row("trustworthy", report.trustworthy_rate),
     ]
+    counts = report.label_counts
+    if counts:
+        lines += ["", "  verdicts:     " + ", ".join(f"{n} {label}" for label, n in counts.items())]
+    lines.append(
+        f"  every lens:   {report.fully_audited}/{report.n} verdict(s) were judged by all "
+        f"{len(CHECKS)} lenses"
+    )
+    defaults = counts.get(report.default_label, 0) if report.default_label else 0
+    if defaults:
+        lines.append(
+            f"  note:         {defaults} '{report.default_label}' verdict(s) are checked for "
+            "grounding and robustness only. A trustworthy rate built mostly on them says "
+            "little about whether the model catches what it should: check accuracy and "
+            "detection with `glassbox calibrate`."
+        )
     if report.n < 100:
         lines += [
             "",

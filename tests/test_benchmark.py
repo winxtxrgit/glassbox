@@ -23,8 +23,11 @@ def _run(model: str, **metrics: float) -> dict:
         "model": model,
         "n": 3,
         "accuracy": 1.0,
+        "caught": 1.0,
+        "false_alarms": 0.0,
         "grounded": 1.0,
         "faithful": 1.0,
+        "faithful_n": 2,
         "robust": 1.0,
         "trustworthy": 1.0,
         "ece": 0.0,
@@ -61,6 +64,8 @@ def test_to_markdown_shows_the_mean():
     md = rb.to_markdown([agg])
     assert "`m`" in md
     assert "80%" in md  # mean of 0.9 and 0.7
+    assert "Caught" in md and "False alarms" in md
+    assert "100% (2)" in md  # faithful rate with how many verdicts it was measured on
 
 
 def test_range_formatting():
@@ -101,15 +106,32 @@ def test_write_csv_outputs_expected_header_and_rows(tmp_path: Path):
         "model",
         "n",
         "accuracy",
+        "caught",
+        "false_alarms",
         "grounded",
         "faithful",
+        "faithful_n",
         "robust",
         "trustworthy",
         "ece",
         "latency",
         "errors",
     ]
-    assert rows[1] == ["m1", "3", "0.85", "0.9", "1.0", "1.0", "1.0", "0.25", "11.0", "0"]
+    assert rows[1] == [
+        "m1",
+        "3",
+        "0.85",
+        "1.0",
+        "0.0",
+        "0.9",
+        "1.0",
+        "2",
+        "1.0",
+        "1.0",
+        "0.25",
+        "11.0",
+        "0",
+    ]
 
 
 def test_main_with_csv_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

@@ -91,6 +91,41 @@ class CalibrationReport:
     results: list[ExampleResult]
     errors: int = 0  # examples the model failed to classify (excluded from metrics)
     bins: int = 10
+    # The policy's "nothing found" label (``benign``). With it set, the report
+    # also says how many real findings the model caught (detection) and how
+    # often it raised a finding on a clean document (false alarms) -- the two
+    # ways a triage model fails, which accuracy alone blends together.
+    default_label: str | None = None
+
+    def recall(self, label: str) -> tuple[int, int]:
+        """``(caught, total)``: gold-*label* examples the model also labelled *label*."""
+        gold = [r for r in self.results if r.gold == label]
+        return sum(r.predicted == label for r in gold), len(gold)
+
+    @property
+    def per_label(self) -> dict[str, tuple[int, int]]:
+        """:meth:`recall` for every gold label in the set, in first-seen order."""
+        return {label: self.recall(label) for label in dict.fromkeys(r.gold for r in self.results)}
+
+    @property
+    def detection(self) -> tuple[int, int] | None:
+        """``(caught, total)`` over every example whose gold label is not the default.
+
+        A finding counts as caught only with the right label. None without a
+        default label (nothing to call a "finding").
+        """
+        if self.default_label is None:
+            return None
+        findings = [r for r in self.results if r.gold != self.default_label]
+        return sum(r.predicted == r.gold for r in findings), len(findings)
+
+    @property
+    def false_alarms(self) -> tuple[int, int] | None:
+        """``(flagged, total)`` over default-label examples given any other label."""
+        if self.default_label is None:
+            return None
+        clean = [r for r in self.results if r.gold == self.default_label]
+        return sum(r.predicted != self.default_label for r in clean), len(clean)
 
     @property
     def n(self) -> int:
@@ -206,4 +241,6 @@ def evaluate(
                 correct=verdict.label == example.gold,
             )
         )
-    return CalibrationReport(results=results, errors=errors, bins=bins)
+    return CalibrationReport(
+        results=results, errors=errors, bins=bins, default_label=policy.default_label
+    )

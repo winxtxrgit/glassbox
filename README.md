@@ -153,7 +153,12 @@ batch audit over 120 document(s):
   faithful:     104/120  (87%)
   robust:       89/120   (74%)
   trustworthy:  81/120   (68%)
+
+  verdicts:     74 benign, 46 suspicious
+  every lens:   41/120 verdict(s) were judged by all 3 lenses
 ```
+
+Read `trustworthy` together with the last two lines. A `benign` verdict is not tested for faithfulness (see below), so a model that calls almost everything benign can post a high trustworthy rate while missing real threats. `batch` says how many verdicts were benign and how many every lens judged; `calibrate` on a labelled set says how many threats were caught.
 
 `batch` exits 1 unless every document is trustworthy, which is strict for CI. `--min-trustworthy RATE` (0-1, default `1.0`) sets the bar: `glassbox batch inbox.jsonl --min-trustworthy 0.9` fails only when fewer than 90% of the documents hold up.
 
@@ -242,6 +247,12 @@ mean confidence: 0.90
 gap:             +0.30
 ECE:             0.30   (0 = perfectly calibrated)
 Brier:           0.33   (0 = perfect)
+caught:          4/6 real finding(s)   (2 missed: labelled otherwise)
+false alarms:    2/4 'benign' document(s) flagged
+
+per label (recall):
+  suspicious     4/6
+  benign         2/4
 
 reliability (per confidence band):
   conf 0.90-1.00 | n=10  | said 0.90 | right 0.60
@@ -256,6 +267,8 @@ glassbox calibrate examples/phishing.jsonl --model qwen2.5:3b
 ```
 
 Exit code is `0` when the confidence is well calibrated, `1` when it's materially over- or under-confident.
+
+`caught` and `false alarms` split accuracy into the two ways a triage model fails. They matter more than they look: on a Raspberry Pi benchmark every small model leaned `benign`, with no false alarms but 7 to 19 of 22 threats missed, and accuracy alone hid which kind of mistake it was. They appear whenever the task has a default label (`benign` for the built-in one).
 
 ## Inside the model (white-box)
 

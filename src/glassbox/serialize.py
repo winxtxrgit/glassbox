@@ -73,6 +73,13 @@ def consistency_dict(r: ConsistencyReport) -> dict:
     }
 
 
+def _ratio(value: tuple[int, int] | None) -> dict | None:
+    if value is None:
+        return None
+    hit, total = value
+    return {"count": hit, "of": total, "rate": hit / total if total else None}
+
+
 def calibration_dict(r: CalibrationReport) -> dict:
     return {
         "n": r.n,
@@ -82,6 +89,10 @@ def calibration_dict(r: CalibrationReport) -> dict:
         "gap": r.gap,
         "ece": r.ece,
         "brier": r.brier,
+        "default_label": r.default_label,
+        "detection": _ratio(r.detection),
+        "false_alarms": _ratio(r.false_alarms),
+        "per_label_recall": {label: _ratio(v) for label, v in r.per_label.items()},
         "overconfident": r.overconfident,
         "underconfident": r.underconfident,
         "reliability": [
@@ -116,6 +127,7 @@ def batch_item_dict(item: BatchItem) -> dict:
     if checks is not None:
         return {
             "document": item.document,
+            "label": item.label,
             "grounded": checks["grounded"],
             "faithful": checks.get("faithful"),  # None: the test did not apply
             "robust": checks["robust"],
@@ -135,6 +147,8 @@ def batch_dict(r: BatchReport) -> dict:
         "robust_rate": r.robust_rate,
         "trustworthy_rate": r.trustworthy_rate,
         "faithful_applicable": r.applicable("faithful"),
+        "fully_audited": r.fully_audited,
+        "labels": r.label_counts,
         "intervals_95": {
             name: list(r.interval(name))
             for name in ("grounded", "faithful", "robust", "trustworthy")
