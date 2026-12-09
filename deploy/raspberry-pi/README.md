@@ -50,9 +50,9 @@ ssh -t <user>@raspberrypi.local 'bash ~/glassbox-setup/setup-pi.sh'
 | glassbox | `pipx install` from GitHub, generates a token in `/etc/glassbox.env` (root, 600), installs the hardened `glassbox.service` |
 | smoke test | queues a real triage job and prints the result, URL and token |
 
-Knobs: `LAN_CIDR=192.168.1.0/24`, `MODELS="qwen2.5:1.5b"`, `SERVE_MODEL=qwen2.5:3b`,
+Knobs: `LAN_CIDR=192.168.1.0/24`, `MODELS="qwen2.5:3b"`, `SERVE_MODEL=qwen2.5:1.5b` (faster, much weaker),
 `GLASSBOX_SOURCE=glassbox-audit` (PyPI instead of GitHub), `SKIP_UFW=1`, e.g.
-`ssh -t pi 'SERVE_MODEL=qwen2.5:3b bash ~/glassbox-setup/setup-pi.sh'`.
+`ssh -t pi 'MODELS=qwen2.5:1.5b SERVE_MODEL=qwen2.5:1.5b bash ~/glassbox-setup/setup-pi.sh'` on a 4 GB Pi.
 
 ## 3. Use it
 
@@ -63,7 +63,7 @@ Knobs: `LAN_CIDR=192.168.1.0/24`, `MODELS="qwen2.5:1.5b"`, `SERVE_MODEL=qwen2.5:
 ```powershell
 setx GLASSBOX_HOST http://raspberrypi.local:11434
 # new terminal:
-glassbox audit email.txt --model qwen2.5:1.5b --timeout 600
+glassbox audit email.txt --model qwen2.5:3b --timeout 900
 ```
 
 **API** (scripts, other apps):

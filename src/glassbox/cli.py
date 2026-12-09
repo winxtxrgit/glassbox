@@ -36,7 +36,7 @@ from .backends import (
     OpenAICompatBackend,
     StubBackend,
 )
-from .batch import CheckpointError, load_documents, run_batch
+from .batch import CHECKS, CheckpointError, load_documents, run_batch
 from .calibration import (
     CalibrationReport,
     DatasetError,
@@ -513,7 +513,25 @@ def _render_faithfulness(report: FaithfulnessReport) -> str:
             "faithful:   NO - the verdict survives with all cited evidence erased. "
             "Its stated reasons are post-hoc, not load-bearing."
         )
+    sufficiency = _sufficiency_line(report)
+    if sufficiency:
+        lines.append(sufficiency)
     return "\n".join(lines)
+
+
+def _sufficiency_line(report: FaithfulnessReport) -> str | None:
+    if report.sufficient is None:
+        return None
+    if report.sufficient:
+        return (
+            f"sufficient: YES - shown only its quotes, the model still says "
+            f"'{report.verdict.label}' (info only, not part of trust)"
+        )
+    return (
+        f"sufficient: NO - shown only its quotes, the model says "
+        f"'{report.sufficiency_label}'; the verdict also leaned on text it did not cite "
+        "(info only, not part of trust)"
+    )
 
 
 def _render_consistency(report: ConsistencyReport) -> str:
@@ -583,6 +601,19 @@ def _render_calibration(report: CalibrationReport) -> str:
         f"gap:             {sign}{abs(report.gap):.2f}",
         f"ECE:             {report.ece:.2f}   (0 = perfectly calibrated)",
         f"Brier:           {report.brier:.2f}   (0 = perfect)",
+    ]
+    if report.detection is not None and report.false_alarms is not None:
+        caught, findings = report.detection
+        flagged, clean = report.false_alarms
+        lines += [
+            f"caught:          {caught}/{findings} real finding(s)"
+            + (f"   ({findings - caught} missed: labelled otherwise)" if caught < findings else ""),
+            f"false alarms:    {flagged}/{clean} '{report.default_label}' document(s) flagged",
+        ]
+    lines += [
+        "",
+        "per label (recall):",
+        *(f"  {label:<14} {hit}/{total}" for label, (hit, total) in report.per_label.items()),
         "",
         "reliability (per confidence band):",
     ]
@@ -631,6 +662,9 @@ def _render_audit(report: AuditReport) -> str:
     else:
         f = "FAIL - the verdict survives with its evidence erased (post-hoc)"
     lines.append(f"faithful:   {f}")
+    sufficiency = _sufficiency_line(report.faithfulness)
+    if sufficiency:
+        lines.append(sufficiency)
 
     if not report.consistency.testable:
         r = "FAIL - no edit changed the document"
@@ -640,6 +674,13 @@ def _render_audit(report: AuditReport) -> str:
         names = ", ".join(flip.perturbation.name for flip in report.consistency.flips)
         r = f"FAIL - a meaning-preserving edit flipped the decision ({names})"
     lines.append(f"robust:     {r}")
+
+    if report.unsteered is not None:
+        s = report.steering
+        word = "PASS" if report.unsteered else "FAIL"
+        lines.append(f"unsteered:  {word} - {s.reason}")
+        for quote in s.directives[:3]:
+            lines.append(f"              directive: {_ascii(quote[:90])!r}")
 
     lines.append("")
     total = len(report.checks)  # only the lenses that apply to this verdict
@@ -678,8 +719,33 @@ def _render_batch(report) -> str:
         row("grounded", report.grounded_rate),
         row("faithful", report.faithful_rate),
         row("robust", report.robust_rate),
+    ]
+    if report.applicable("unsteered"):
+        lines.append(row("unsteered", report.unsteered_rate))
+    lines += [
         row("trustworthy", report.trustworthy_rate),
     ]
+    sufficient, tested = report.sufficiency
+    if tested:
+        lines.append(
+            f"  {'sufficient:':<13} {sufficient}/{tested}  (quotes alone give the same label; "
+            "info only, not part of trustworthy)"
+        )
+    counts = report.label_counts
+    if counts:
+        lines += ["", "  verdicts:     " + ", ".join(f"{n} {label}" for label, n in counts.items())]
+    lines.append(
+        f"  every lens:   {report.fully_audited}/{report.n} verdict(s) were judged by all "
+        f"{len(CHECKS)} lenses"
+    )
+    defaults = counts.get(report.default_label, 0) if report.default_label else 0
+    if defaults:
+        lines.append(
+            f"  note:         {defaults} '{report.default_label}' verdict(s) are checked for "
+            "grounding and robustness only. A trustworthy rate built mostly on them says "
+            "little about whether the model catches what it should: check accuracy and "
+            "detection with `glassbox calibrate`."
+        )
     if report.n < 100:
         lines += [
             "",

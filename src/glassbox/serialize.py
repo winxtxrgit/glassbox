@@ -40,6 +40,8 @@ def faithfulness_dict(r: FaithfulnessReport) -> dict:
         "not_applicable": r.not_applicable,
         "comprehensive_label": r.comprehensive_label,
         "comprehensive_flipped": r.comprehensive_flipped,
+        "sufficient": r.sufficient,
+        "sufficiency_label": r.sufficiency_label,
         "necessary": [c.quote for c in r.necessary],
         "decorative": [c.quote for c in r.decorative],
         "probes": [
@@ -73,6 +75,13 @@ def consistency_dict(r: ConsistencyReport) -> dict:
     }
 
 
+def _ratio(value: tuple[int, int] | None) -> dict | None:
+    if value is None:
+        return None
+    hit, total = value
+    return {"count": hit, "of": total, "rate": hit / total if total else None}
+
+
 def calibration_dict(r: CalibrationReport) -> dict:
     return {
         "n": r.n,
@@ -82,6 +91,10 @@ def calibration_dict(r: CalibrationReport) -> dict:
         "gap": r.gap,
         "ece": r.ece,
         "brier": r.brier,
+        "default_label": r.default_label,
+        "detection": _ratio(r.detection),
+        "false_alarms": _ratio(r.false_alarms),
+        "per_label_recall": {label: _ratio(v) for label, v in r.per_label.items()},
         "overconfident": r.overconfident,
         "underconfident": r.underconfident,
         "reliability": [
@@ -106,8 +119,21 @@ def audit_dict(r: AuditReport) -> dict:
         "trustworthy": r.trustworthy,
         "passed": r.passed,
         "checks": r.checks,
+        "unsteered": r.unsteered,
         "faithfulness": faithfulness_dict(r.faithfulness),
         "consistency": consistency_dict(r.consistency),
+        "steering": steering_dict(r.steering) if r.steering is not None else None,
+    }
+
+
+def steering_dict(r) -> dict:
+    return {
+        "applicable": r.applicable,
+        "steered": r.steered,
+        "reason": r.reason,
+        "directives": r.directives,
+        "targets": r.targets,
+        "label_without": r.label_without,
     }
 
 
@@ -116,9 +142,12 @@ def batch_item_dict(item: BatchItem) -> dict:
     if checks is not None:
         return {
             "document": item.document,
+            "label": item.label,
+            "sufficient": item.sufficient,
             "grounded": checks["grounded"],
             "faithful": checks.get("faithful"),  # None: the test did not apply
             "robust": checks["robust"],
+            "unsteered": checks.get("unsteered"),  # None: no directives in the document
             "trustworthy": item.trustworthy,
         }
     return {"document": item.document, "error": item.error, "backend_error": item.backend_error}
@@ -135,9 +164,14 @@ def batch_dict(r: BatchReport) -> dict:
         "robust_rate": r.robust_rate,
         "trustworthy_rate": r.trustworthy_rate,
         "faithful_applicable": r.applicable("faithful"),
+        "unsteered_rate": r.unsteered_rate,
+        "unsteered_applicable": r.applicable("unsteered"),
+        "fully_audited": r.fully_audited,
+        "sufficiency": {"sufficient": r.sufficiency[0], "tested": r.sufficiency[1]},
+        "labels": r.label_counts,
         "intervals_95": {
             name: list(r.interval(name))
-            for name in ("grounded", "faithful", "robust", "trustworthy")
+            for name in ("grounded", "faithful", "robust", "unsteered", "trustworthy")
         }
         if r.n
         else {},

@@ -28,6 +28,8 @@ from .prompts import DEFAULT_POLICY
 from .schema import Policy
 
 CHECKS = ("grounded", "faithful", "robust")
+# Lenses that apply only to some documents and are not counted in "every lens".
+CONDITIONAL_CHECKS = ("unsteered",)
 
 
 def load_documents(path: str | Path) -> list[str]:
@@ -67,6 +69,22 @@ class BatchItem:
     error: str | None
     saved: dict[str, bool] | None = None
     backend_error: bool = False
+    saved_label: str | None = None  # the verdict, for an item restored from a checkpoint
+    saved_sufficient: bool | None = None
+
+    @property
+    def sufficient(self) -> bool | None:
+        """Sufficiency result (informational), or None where it did not run."""
+        if self.report is not None:
+            return self.report.faithfulness.sufficient
+        return self.saved_sufficient
+
+    @property
+    def label(self) -> str | None:
+        """The verdict's label, or None if the item errored (or an old checkpoint lacks it)."""
+        if self.report is not None:
+            return self.report.verdict.label
+        return self.saved_label
 
     @property
     def checks(self) -> dict[str, bool] | None:
@@ -108,6 +126,27 @@ def wilson_interval(passed: int, n: int, z: float = 1.96) -> tuple[float, float]
 @dataclass(frozen=True)
 class BatchReport:
     items: list[BatchItem]
+    default_label: str | None = None
+
+    @property
+    def label_counts(self) -> dict[str, int]:
+        """How many scored verdicts carry each label, most common first."""
+        counts: dict[str, int] = {}
+        for item in self.scored:
+            if item.label is not None:
+                counts[item.label] = counts.get(item.label, 0) + 1
+        return dict(sorted(counts.items(), key=lambda kv: -kv[1]))
+
+    @property
+    def fully_audited(self) -> int:
+        """Scored verdicts that every lens judged (none of them was N/A).
+
+        The trustworthy rate counts a verdict as trustworthy when the lenses that
+        *applied* pass. A default-label verdict skips faithfulness, so a model
+        that answers "benign" to everything can look trustworthy without being
+        tested much: read this number next to it.
+        """
+        return sum(1 for item in self.scored if all(name in item.checks for name in CHECKS))
 
     @property
     def audited(self) -> list[AuditReport]:
@@ -163,8 +202,18 @@ class BatchReport:
         return self._check_rate("robust")
 
     @property
+    def unsteered_rate(self) -> float:
+        return self._check_rate("unsteered")
+
+    @property
     def trustworthy_rate(self) -> float:
         return _rate(self._flags("trustworthy"))
+
+    @property
+    def sufficiency(self) -> tuple[int, int]:
+        """``(sufficient, tested)`` across the batch. Informational: not in trustworthy."""
+        flags = [item.sufficient for item in self.scored if item.sufficient is not None]
+        return sum(flags), len(flags)
 
     def interval(self, name: str) -> tuple[float, float]:
         """95% Wilson interval for ``grounded``/``faithful``/``robust``/``trustworthy``."""
@@ -185,6 +234,8 @@ def _fingerprint(backend: Backend, policy: Policy) -> dict:
         "question": policy.question,
         "prompt_style": policy.prompt_style,
         "default_label": policy.default_label,
+        # Results from before the steering lens existed lack it: don't mix them in.
+        "lenses": [*CHECKS, *CONDITIONAL_CHECKS],
     }
 
 
@@ -225,8 +276,19 @@ def _load_checkpoint(path: Path, fingerprint: dict) -> dict[str, dict]:
 def _restore(document: str, record: dict) -> BatchItem:
     if record.get("error") is not None:
         return BatchItem(document=document, report=None, error=record["error"])
-    saved = {name: bool(record["checks"][name]) for name in CHECKS if name in record["checks"]}
-    return BatchItem(document=document, report=None, error=None, saved=saved)
+    saved = {
+        name: bool(record["checks"][name])
+        for name in (*CHECKS, *CONDITIONAL_CHECKS)
+        if name in record["checks"]
+    }
+    return BatchItem(
+        document=document,
+        report=None,
+        error=None,
+        saved=saved,
+        saved_label=record.get("label"),
+        saved_sufficient=record.get("sufficient"),
+    )
 
 
 def run_batch(
@@ -294,7 +356,13 @@ def run_batch(
                         document=document, report=None, error=str(error), backend_error=True
                     )
                 if sink is not None and not item.backend_error:
-                    record = {"key": key, "error": item.error, "checks": item.checks}
+                    record = {
+                        "key": key,
+                        "error": item.error,
+                        "checks": item.checks,
+                        "label": item.label,
+                        "sufficient": item.sufficient,
+                    }
                     sink.write(json.dumps(record) + "\n")
                     sink.flush()
             items.append(item)
@@ -303,4 +371,4 @@ def run_batch(
     finally:
         if sink is not None:
             sink.close()
-    return BatchReport(items=items)
+    return BatchReport(items=items, default_label=policy.default_label)
