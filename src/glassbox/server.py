@@ -560,6 +560,9 @@ function render(job) {
     const b = el("div", null, "badges");
     b.append(badge("grounded", r.grounded), badge("faithful", r.faithful),
              badge("robust", r.robust));
+    if (r.unsteered !== null && r.unsteered !== undefined) {
+      b.append(badge("unsteered", r.unsteered));
+    }
     const verdictLine = r.trustworthy ? "TRUSTWORTHY" : "NOT TRUSTWORTHY";
     const total = Object.keys(r.checks).length;
     card.append(el("div", verdictLine + " (" + r.passed + "/" + total + " lenses)",
@@ -573,6 +576,12 @@ function render(job) {
       li.append(el("span", p.flipped ? "[load-bearing] " : "[decorative] ",
                    p.flipped ? "ok" : "warn"), el("q", p.quote));
       fl.append(li);
+    }
+    if (f.sufficient !== null && f.sufficient !== undefined) {
+      fl.append(el("li", f.sufficient
+        ? "sufficient: the quotes alone give the same label (info only)"
+        : "not sufficient: the quotes alone give '" + f.sufficiency_label + "' (info only)",
+        f.sufficient ? "ok" : "warn"));
     }
     if (!f.applicable) {
       fl.append(el("li", "not applicable: " + f.not_applicable, "muted"));
