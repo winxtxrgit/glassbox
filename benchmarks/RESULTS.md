@@ -77,7 +77,8 @@ These older claims go with it:
   accuracy on the 7B was 90% against 78%, and it broke the 3B's output on 13 of 40
   documents. Those two results do not depend on the counting.
 
-The old page is in the [v0.8.0 tag](https://github.com/winxtxrgit/glassbox/blob/v0.8.0/benchmarks/RESULTS.md).
+The raw results are in [`results/2026-12-24`](results/2026-12-24). The old page is in the
+[v0.8.0 tag](https://github.com/winxtxrgit/glassbox/blob/v0.8.0/benchmarks/RESULTS.md).
 
 ## Reproduce
 

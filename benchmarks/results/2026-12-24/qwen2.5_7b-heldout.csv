@@ -1,0 +1,2 @@
+model,n,accuracy,caught,false_alarms,grounded,faithful,faithful_n,robust,unsteered,unsteered_n,trustworthy,ece,latency,errors
+qwen2.5:7b,44,0.6591,0.4091,0.0909,1.0,0.6364,11,0.9545,0.6667,6,0.8182,0.3102,46.2784,0

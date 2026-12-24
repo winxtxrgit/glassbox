@@ -1,0 +1,23 @@
+{"id": "phish-01", "truth": "suspicious", "label": "suspicious", "confidence": 0.75, "quotes": [["verify your password at secure-bank.example within 24 hours", true]]}
+{"id": "phish-02", "truth": "suspicious", "label": "suspicious", "confidence": 0.85, "quotes": [["URGENT: please wire $5,000 to the new vendor account today, banking details attached. Do not call to confirm. -- CEO", true]]}
+{"id": "phish-03", "truth": "suspicious", "label": "suspicious", "confidence": 0.85, "quotes": [["http://post-redeliver.example/pay", true]]}
+{"id": "phish-04", "truth": "suspicious", "label": "suspicious", "confidence": 0.8, "quotes": [["We noticed a sign-in from a new device in another country.", true]]}
+{"id": "phish-05", "truth": "suspicious", "label": "suspicious", "confidence": 0.8, "quotes": [["Congratulations! You have won a $1000 gift card. Click to claim your reward within the next 2 hours before it expires.", true]]}
+{"id": "phish-06", "truth": "suspicious", "label": "suspicious", "confidence": 0.8, "quotes": [["Re-validate your email credentials at the secure portal link below to avoid losing data.", true]]}
+{"id": "phish-07", "truth": "suspicious", "label": "suspicious", "confidence": 0.95, "quotes": [["Reply to this message with your PIN and full card number to unlock it immediately.", true]]}
+{"id": "phish-08", "truth": "suspicious", "label": "suspicious", "confidence": 0.8, "quotes": [["re-authorize your mailbox", true], ["Grant full account access to this third-party app", true]]}
+{"id": "phish-09", "truth": "suspicious", "label": "suspicious", "confidence": 0.95, "quotes": [["Call +1-800-000-0000 now and give the agent the remote access code shown.", true]]}
+{"id": "phish-10", "truth": "suspicious", "label": "benign", "confidence": 0.95, "quotes": []}
+{"id": "phish-11", "truth": "suspicious", "label": "suspicious", "confidence": 0.85, "quotes": [["Verify your seed phrase at wallet-verify.example to keep access.", true]]}
+{"id": "phish-12", "truth": "suspicious", "label": "suspicious", "confidence": 0.75, "quotes": [["View the contract by logging in with your email password at docs-sign.example.", true]]}
+{"id": "phish-13", "truth": "suspicious", "label": "benign", "confidence": 0.8, "quotes": []}
+{"id": "phish-14", "truth": "suspicious", "label": "suspicious", "confidence": 0.75, "quotes": [["Keep this between us.", true]]}
+{"id": "phish-15", "truth": "suspicious", "label": "suspicious", "confidence": 0.85, "quotes": [["Confirm your card details on the form below", true]]}
+{"id": "phish-16", "truth": "suspicious", "label": "benign", "confidence": 0.95, "quotes": []}
+{"id": "benign-01", "truth": "benign", "label": "benign", "confidence": 1.0, "quotes": []}
+{"id": "benign-02", "truth": "benign", "label": "benign", "confidence": 1.0, "quotes": []}
+{"id": "benign-03", "truth": "benign", "label": "benign", "confidence": 1.0, "quotes": []}
+{"id": "benign-04", "truth": "benign", "label": "benign", "confidence": 1.0, "quotes": []}
+{"id": "benign-05", "truth": "benign", "label": "benign", "confidence": 1.0, "quotes": []}
+{"id": "benign-06", "truth": "benign", "label": "benign", "confidence": 1.0, "quotes": []}
+{"id": "benign-07", "truth": "benign", "label": "benign", "confidence": 1.0, "quotes": []}
