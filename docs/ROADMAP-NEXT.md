@@ -5,22 +5,24 @@ be measured against.
 
 ## 1. Release v0.9.0
 
-- [ ] Re-run the 3B and 7B on `corpus.jsonl` and `heldout.jsonl` with the current
-      metric. The published tables still use the strict pre-0.9 faithfulness reading.
-- [ ] Update `RESULTS.md`, `FINDINGS.md`, the README and the launch drafts. Always
+- [x] Re-run the 3B and 7B on `corpus.jsonl` and `heldout.jsonl` with the current metric.
+- [x] Update `RESULTS.md`, `FINDINGS.md`, the README and the launch drafts. Always
       show caught and false alarms next to trustworthy.
-- [ ] Release, then publish the launch posts. The story: the model that missed the
-      most threats posted the best trustworthy rate.
+- [ ] Release, then publish the launch posts. The story: a verdict can pass
+      every check and still be wrong, and v0.8's headline was a metric artifact.
 
 ## 2. v0.10: measurements worth trusting
 
+- [ ] **A check for `benign` verdicts.** They skip faithfulness, and 14 of the 7B's 22
+      missed threats passed every check that was left. This is the biggest gap.
+- [ ] Measure `--prompt few-shot` again with the current metric.
 - [ ] **Bigger corpus.** Each set has only 22 threats. Catching 15 of 22 has a 95%
       interval of roughly 47-84%, too wide to separate similar models. Target: 100+
       threats, including Thai.
 - [x] **A second way to erase** (`probe --replace`).
 - [ ] Run `benchmarks/compare_erasure.py` on real models and report the agreement.
-- [ ] **Steering recall.** Directives are found by pattern matching. Measure how many
-      injections with unseen wording it finds.
+- [x] **Steering recall measured**: 1 of 30 with unseen wording (`directive_recall.py`).
+- [ ] Better directive detection, tested on a new set written after the change.
 - [ ] Why few-shot does not improve faithfulness
       ([#7](https://github.com/winxtxrgit/glassbox/issues/7)).
 

@@ -25,8 +25,8 @@ tests whether the quote exists (grounding), whether erasing it changes the verdi
 (faithfulness), and whether the decision survives meaning-preserving edits
 (consistency). Runs free on Ollama, zero third-party dependencies.
 
-**Finding:** across 40 emails, a few-shot prompt lifted Qwen 7B's grounding 48% → 80%
-but left faithfulness flat — grounding is not faithfulness.
+**Finding:** a verdict can pass every check and still be wrong. On 84 documents, 3 of
+Qwen 2.5 3B's 19 mistakes passed, and 16 of the 7B's 24.
 
 `pipx install glassbox-audit` · MIT
 ```
@@ -48,13 +48,8 @@ model must quote its evidence verbatim, then four lenses check whether the quote
 is real, load-bearing, stable, and well-calibrated. Local + free on Ollama, pure
 standard-library core.
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/winxtxrgit/glassbox/main/benchmarks/fewshot-7b.png" width="560" alt="Few-shot recovers the 7B's grounding, not its faithfulness">
-</p>
-
-I used it to find something I didn't expect — a few-shot prompt recovered Qwen 7B's
-grounding (48% → 80%) without moving its faithfulness at all. **Grounding is not
-faithfulness.** Writeup: [benchmarks/RESULTS.md](https://github.com/winxtxrgit/glassbox/blob/main/benchmarks/RESULTS.md).
+What it showed: passing every check does not make a verdict right. On 84 documents, 3 of
+Qwen 2.5 3B's 19 mistakes passed, and 16 of the 7B's 24. Writeup: [benchmarks/RESULTS.md](https://github.com/winxtxrgit/glassbox/blob/main/benchmarks/RESULTS.md).
 
 `pipx install glassbox-audit`
 ```

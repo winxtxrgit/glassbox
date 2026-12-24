@@ -5,6 +5,16 @@ this project uses [semantic versioning](https://semver.org). Built over 2026-10 
 
 ## Unreleased
 
+### Corrected
+- **The claim that `qwen2.5:7b` paraphrases its evidence is withdrawn**, and with it the
+  claims that the 3B is more auditable and that `--prompt few-shot` fixes grounding.
+  0.8 counted a verdict that quotes nothing as ungrounded, the same as an invented
+  quote. On the new run every quote the 7B gave was found in the document. The new
+  benchmark covers 84 documents and shows that passing every check does not make a
+  verdict right: 3 of 19 wrong verdicts passed for the 3B, 16 of 24 for the 7B.
+  `benchmarks/RESULTS.md`, `FINDINGS.md`, the README and the launch drafts are
+  rewritten; the old charts and `make_chart.py` are removed.
+
 ### Changed
 - **Faithfulness no longer scores verdicts it cannot test.** A default-label
   verdict (`benign`) rests on an *absence* of signals, so erasing its quote should
@@ -17,7 +27,7 @@ this project uses [semantic versioning](https://semver.org). Built over 2026-10 
   cites nothing counts as grounded (it invented nothing); any quote it does give
   must still be real. **Faithful and trustworthy rates are therefore not
   comparable with 0.8 and earlier**, which counted every `benign` verdict as
-  unfaithful. FINDINGS.md and benchmarks/RESULTS.md record the old reading. A
+  unfaithful. A
   custom policy without `--default-label` keeps the old strict behaviour.
 - `batch` rates use each lens's own denominator (`faithful` over the verdicts it
   applies to, shown as "n/a"), with a **95% Wilson interval** after every rate
