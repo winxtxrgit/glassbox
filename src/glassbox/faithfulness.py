@@ -19,6 +19,12 @@ the decision; a different one means the verdict leaned on text the model did
 not cite. Sufficiency is reported next to the erasure test but is not part of
 ``faithful`` or ``trustworthy``: it costs one more call, and a model can be
 right for reasons a short quote cannot hold on its own.
+
+Deleting text has a known weakness: it can leave a broken sentence, and a label
+that flips may be reacting to the damage rather than to the missing evidence.
+The optional **replacement** check erases the same spans by putting a neutral
+marker in their place. When both ways of erasing agree, the result does not
+hinge on how the evidence was taken away. Also informational, off by default.
 """
 
 from __future__ import annotations
@@ -44,7 +50,33 @@ def ablate(document: str, spans: list[tuple[int, int]]) -> str:
     return result
 
 
+REPLACEMENT = "[text omitted]"
+
+
+def replace_spans(document: str, spans: list[tuple[int, int]], marker: str = REPLACEMENT) -> str:
+    """Return *document* with each ``(start, end)`` span swapped for *marker*.
+
+    Overlapping or touching spans become one marker, and out-of-range spans are
+    ignored, as in :func:`keep_only`.
+    """
+    result = document
+    for start, end in reversed(_merge(document, spans)):
+        result = result[:start] + marker + result[end:]
+    return result
+
+
 EVIDENCE_GAP = " ... "
+
+
+def _merge(document: str, spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Valid spans in document order, with overlapping or touching ones joined."""
+    merged: list[tuple[int, int]] = []
+    for start, end in sorted(s for s in spans if 0 <= s[0] <= s[1] <= len(document)):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
 
 
 def keep_only(document: str, spans: list[tuple[int, int]]) -> str:
@@ -53,13 +85,7 @@ def keep_only(document: str, spans: list[tuple[int, int]]) -> str:
     Overlapping spans are merged; separate ones are joined with
     :data:`EVIDENCE_GAP` so the model can see that text was left out.
     """
-    merged: list[list[int]] = []
-    for start, end in sorted(s for s in spans if 0 <= s[0] <= s[1] <= len(document)):
-        if merged and start <= merged[-1][1]:
-            merged[-1][1] = max(merged[-1][1], end)
-        else:
-            merged.append([start, end])
-    return EVIDENCE_GAP.join(document[start:end] for start, end in merged)
+    return EVIDENCE_GAP.join(document[start:end] for start, end in _merge(document, spans))
 
 
 @dataclass(frozen=True)
@@ -92,6 +118,27 @@ class FaithfulnessReport:
     # N/A, or nothing grounded was cited).
     sufficiency_label: str | None = None
     sufficient: bool | None = None
+    # The label when all cited evidence is replaced by a neutral marker instead of
+    # deleted. None when the check was not asked for or did not apply.
+    replacement_label: str | None = None
+
+    @property
+    def replacement_flipped(self) -> bool | None:
+        """Did replacing (not deleting) all cited evidence change the label?"""
+        if self.replacement_label is None:
+            return None
+        return self.replacement_label != self.verdict.label
+
+    @property
+    def erasure_agrees(self) -> bool | None:
+        """Do deletion and replacement give the same answer about faithfulness?
+
+        False means the ``faithful`` result hinges on how the evidence was
+        removed, so treat it as unsettled.
+        """
+        if self.replacement_flipped is None:
+            return None
+        return self.replacement_flipped == self.comprehensive_flipped
 
     @property
     def testable(self) -> bool:
@@ -137,6 +184,7 @@ def analyze(
     policy: Policy = DEFAULT_POLICY,
     verdict: Verdict | None = None,
     sufficiency: bool = True,
+    replacement: bool = False,
 ) -> FaithfulnessReport:
     """Probe the counterfactual faithfulness of a verdict on *document*.
 
@@ -147,6 +195,9 @@ def analyze(
 
     With ``sufficiency=True`` (the default) and an applicable test, one more call
     shows the model only the cited evidence; see :attr:`FaithfulnessReport.sufficient`.
+    With ``replacement=True``, another one replaces all cited evidence with
+    :data:`REPLACEMENT` instead of deleting it; see
+    :attr:`FaithfulnessReport.erasure_agrees`.
     """
     if verdict is None:
         verdict = triage(document, backend, policy)
@@ -210,6 +261,11 @@ def analyze(
         evidence_only = keep_only(document, [(c.start, c.end) for c in verified])
         sufficiency_label = decide(evidence_only).label
 
+    replacement_label = None
+    if replacement and verified and not_applicable is None:
+        replaced = replace_spans(document, [(c.start, c.end) for c in verified])
+        replacement_label = decide(replaced).label
+
     return FaithfulnessReport(
         verdict=verdict,
         probes=probes,
@@ -218,6 +274,7 @@ def analyze(
         not_applicable=not_applicable,
         sufficiency_label=sufficiency_label,
         sufficient=None if sufficiency_label is None else sufficiency_label == verdict.label,
+        replacement_label=replacement_label,
     )
 
 

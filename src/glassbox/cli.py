@@ -369,6 +369,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("probe", help="faithfulness: erase each cited span and re-decide")
     p.add_argument("file", nargs="?", help="document to probe, or - for stdin (omit with --demo)")
+    p.add_argument(
+        "--replace",
+        action="store_true",
+        help="also erase by putting a neutral marker in place of the evidence, and say "
+        "whether that agrees with deleting it (one more model call)",
+    )
     _add_model_args(p, demo_help="run a built-in toy model — no model needed")
 
     s = sub.add_parser("stress", help="consistency: re-decide after meaning-preserving edits")
@@ -516,6 +522,13 @@ def _render_faithfulness(report: FaithfulnessReport) -> str:
     sufficiency = _sufficiency_line(report)
     if sufficiency:
         lines.append(sufficiency)
+    if report.erasure_agrees is not None:
+        lines.append(
+            f"replaced:   {'AGREES' if report.erasure_agrees else 'DISAGREES'} - with a neutral "
+            f"marker in place of its evidence, the model says '{report.replacement_label}'"
+            + ("" if report.erasure_agrees else "; the result hinges on how the text is removed")
+            + " (info only, not part of trust)"
+        )
     return "\n".join(lines)
 
 
@@ -815,7 +828,7 @@ def _cmd_probe(args) -> int:
     if document is None:
         return 2
     try:
-        report = analyze(document, backend, _policy(args))
+        report = analyze(document, backend, _policy(args), replacement=args.replace)
     except (BackendError, TriageError) as error:
         print(f"glassbox: {error}", file=sys.stderr)
         return 2

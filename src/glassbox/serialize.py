@@ -42,6 +42,8 @@ def faithfulness_dict(r: FaithfulnessReport) -> dict:
         "comprehensive_flipped": r.comprehensive_flipped,
         "sufficient": r.sufficient,
         "sufficiency_label": r.sufficiency_label,
+        "replacement_label": r.replacement_label,
+        "erasure_agrees": r.erasure_agrees,
         "necessary": [c.quote for c in r.necessary],
         "decorative": [c.quote for c in r.decorative],
         "probes": [
