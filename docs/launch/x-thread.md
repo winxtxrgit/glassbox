@@ -1,63 +1,45 @@
 # X / Twitter thread draft
 
-> 7 tweets. Keep each under 280 chars. Attach the audit screenshot/asciinema to
-> tweet 1 and the results-table image to tweet 4 if you have them.
+> Post after v0.9.0 is on PyPI. Keep each under 280 characters.
 
 **1/**
-Does a bigger LLM explain itself better?
+I published a finding about LLM explanations. Then I found out my own metric had made it up.
 
-I built a tool to check whether a model's cited evidence is actually real and
-load-bearing — then ran it on Qwen 2.5 3B vs 7B.
-
-The bigger model is worse. 🧵
+Here is what went wrong, and what the corrected numbers show.
 
 **2/**
-The tool is glassbox. It makes a local LLM quote its evidence verbatim, then asks
-3 questions:
+glassbox makes a local LLM quote its evidence, then checks:
 
-• grounding: does the quote exist in the doc?
-• faithfulness: erase it — does the verdict change?
-• consistency: reword the doc — does the label hold?
-
-All local, no API.
+• do the quotes exist?
+• does deleting them change the verdict?
+• does it survive harmless edits?
+• did the document tell it what to say?
 
 **3/**
-A label can be right for a decorative reason — a fluent sentence the model wrote
-*after* deciding.
+I had said Qwen 2.5 7B paraphrases its evidence: 48% grounded, against 98% for the 3B.
 
-glassbox measures that instead of trusting it. A verdict is "trustworthy" only
-when the explanation survives all three checks.
+But I was counting "no quote" the same as "invented quote". Fixed and re-run, the 7B scores 100%.
 
 **4/**
-3B vs 7B on 40 emails, similar accuracy:
+The corrected result, on 84 labelled documents.
 
-Grounded: 98% → 48%
-Faithful: 45% → 18%
-Trustworthy: 45% → 18%
+Wrong verdicts that still passed every check:
 
-The small model is auditable ~2.5x as often. And ~2x faster.
+3B: 3 of 19
+7B: 16 of 24
 
 **5/**
-Why? The 7B stops quoting verbatim — it paraphrases its "evidence", so a third of
-its citations can't be found in the source.
+The 7B's mistakes are steady. It calls a threat "benign", usually with no quote, and says it again when the text is edited.
 
-It's also non-deterministic at temp 0: re-running the same email flipped both the
-label and the citations.
+Without evidence, there is little to check.
 
 **6/**
-So I tried fixing the 7B with a few-shot "quote verbatim" prompt.
+Both models also obeyed 11 of 11 prompt injections.
 
-Grounding: 48% → 80%. Accuracy: 78% → 90%. 
-
-But faithfulness? 18% → 20%. Trustworthiness didn't move.
-
-It bought back locatable quotes — not load-bearing ones. Grounding ≠ faithfulness.
+The tool flags many of them, but by pattern. On 30 I worded to avoid the patterns, it found 1.
 
 **7/**
-MIT, pure-stdlib core, runs free on Ollama. There's a `--json` mode and a GitHub
-Action that fails CI on an untrustworthy verdict.
+A failed check is a reason to look closer. A pass is not approval.
 
-Caveats: small corpora, few runs. Try it on bigger models and tell me if it
-reproduces 👇
-
+MIT, local, no dependencies in the core. Small benchmark, so try it on your models:
 https://github.com/winxtxrgit/glassbox

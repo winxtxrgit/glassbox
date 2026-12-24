@@ -84,6 +84,9 @@ mean + min-max spread table. Not filed.
 
 ## 7. Pin down *why* `--prompt few-shot` doesn't improve faithfulness
 
+> **2026-12-24:** the numbers below use the metric from before 0.9 and are withdrawn. Measure
+> few-shot again first; see `benchmarks/RESULTS.md`.
+
 **Labels:** `help wanted`, `research`
 
 The plain-vs-few-shot comparison is already in `benchmarks/RESULTS.md`: on the 7B,

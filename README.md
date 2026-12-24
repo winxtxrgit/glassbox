@@ -317,11 +317,14 @@ The **logit lens** decodes the residual stream at each layer through the model's
 
 ## What it finds on real models
 
-I ran all four lenses over 40 labelled emails on local Qwen 2.5 (3B vs 7B), then asked whether a few-shot "quote verbatim" prompt could rescue the bigger model. The one-line version — **grounding is not faithfulness**:
+I ran local Qwen 2.5 (3B and 7B) over 84 labelled documents, half of them threats, and split the verdicts by whether the label was right:
 
-![Grouped bar chart: on qwen2.5:7b, few-shot lifts Grounded from 48% to 80% while Faithful (18% to 20%) and Trustworthy (18% to 18%) stay flat.](benchmarks/fewshot-7b.png)
+| Model | Threats caught | Right verdicts that passed every check | Wrong verdicts that passed |
+|---|---:|---:|---:|
+| `qwen2.5:3b` | 25/44 | 54/65 (83%) | **3/19 (16%)** |
+| `qwen2.5:7b` | 22/44 | 51/60 (85%) | **16/24 (67%)** |
 
-The 7B paraphrases its evidence, so plain-prompt grounding collapses to **48%** (the 3B holds **98%**). `--prompt few-shot` recovers it to **80%** — and lifts accuracy and calibration too — but faithfulness barely moves (**18% → 20%**), so trustworthiness stays flat. The model learns to quote *correctly* without its quotes becoming *load-bearing*. Full tables, three qualitative failure modes (including a 7B that confidently fell for a prompt injection), and reproduce commands are in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md).
+**A failed check is a reason to look closer. A pass is not approval.** The 7B's mistakes are mostly steady `benign` answers, usually with no quote, which leaves little to check. Both models also obeyed all 11 prompt injections. One run per model and a small set, so read [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) for the full tables and limits. It also corrects an earlier claim here, that the 7B paraphrases its evidence.
 
 ## How it works
 
@@ -342,13 +345,13 @@ Zero third-party dependencies — the Ollama backend speaks plain HTTP from the 
 
 ### When a model paraphrases instead of quoting
 
-Grounding only works if the model copies its evidence verbatim. Some models — larger, more fluent ones especially — reword their "evidence" into a nicer sentence, so the quote can no longer be found and grounding collapses (this is exactly what the 7B does in [`FINDINGS.md`](FINDINGS.md)). Every analysis verb takes `--prompt few-shot`, which adds two worked examples of character-for-character quoting:
+Grounding only works if the model copies its evidence verbatim. If a model rewords it, the quote can no longer be found and the verdict is not grounded. Every analysis verb takes `--prompt few-shot`, which adds two worked examples of character-for-character quoting:
 
 ```bash
 glassbox audit email.txt --model qwen2.5:7b --prompt few-shot
 ```
 
-On the 7B this works: grounding jumps from 48% to 80% (full numbers in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md)). But note the catch there — it buys back *locatability*, not *faithfulness*: the model quotes correctly, yet the quotes still don't drive the decision, so trustworthiness doesn't move. And on the small 3B the longer prompt backfires. few-shot is a big-model tool; measure before you trust it.
+Measure it before you rely on it. It has not been re-tested since the metric changed in 0.9, and in an earlier run the longer prompt broke the 3B's output on 13 of 40 documents.
 
 ## How glassbox compares
 
@@ -371,7 +374,7 @@ glassbox isn't a full evaluation framework — it answers one question deeply: *
 - **Any classifier** — spam filters, ticket routing, content moderation: `--labels` / `--question` audit your own task.
 - **Document review** — does the summary actually reflect the source?
 - **RAG pipelines** — before serving an answer, check that its citations exist.
-- **Model selection** — which model is most *auditable* on your data? See the [benchmark](benchmarks/RESULTS.md) (3B beats 7B on grounding, faithfulness, and speed) and the [FINDINGS write-up](FINDINGS.md).
+- **Model selection** — which model is most *auditable* on your data? See the [benchmark](benchmarks/RESULTS.md) and the [FINDINGS write-up](FINDINGS.md).
 - **CI gating** — exit code `0`/`1` so a pipeline stops on unfaithful output.
 
 ## Roadmap

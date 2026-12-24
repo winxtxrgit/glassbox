@@ -1,58 +1,39 @@
 # r/LocalLLaMA draft
 
-> Post as a text post to r/LocalLLaMA. This community cares about local models,
-> reproducibility and honest caveats — lead with the finding, not the tool.
-> A good crosspost target is r/MachineLearning (use the [P] Project flair there).
+> Post after v0.9.0 is on PyPI. Text post.
 
 ## Title
 
 ```
-Qwen 2.5 7B is less auditable than the 3B on 40 emails — and a few-shot prompt fixed its grounding but not its faithfulness.
+I checked whether Qwen 2.5's explanations hold up. For the 7B, 16 of 24 wrong answers still passed every check.
 ```
 
 ## Body
 
-I built a small open-source tool (glassbox) that checks whether a local LLM's
-*explanation* holds up, not just whether its label is right. It makes the model
-quote its evidence verbatim, then:
+I built a small open-source tool (glassbox) that makes a local model quote its evidence
+word for word, then checks that the quotes exist, that deleting them changes the verdict,
+that harmless edits do not, and that the document did not tell the model what to say.
 
-- **grounds** each quote (does it actually exist in the document?),
-- tests **faithfulness** by erasing the cited span and re-running (if the label
-  doesn't change, the evidence was decorative), and
-- tests **consistency** under meaning-preserving edits (lowercasing, whitespace,
-  a forwarding wrapper).
-
-Everything runs locally on Ollama — no API, nothing leaves the machine.
-
-Then I compared `qwen2.5:3b` vs `qwen2.5:7b` on 40 phishing/benign/injection
-emails (GTX 1650 Ti, 4 GB). Similar accuracy, very different auditability — plain
-prompt:
+I ran `qwen2.5:3b` and `qwen2.5:7b` on 84 labelled phishing, benign and injection documents:
 
 | | 3B | 7B |
 |---|---:|---:|
-| Accuracy | 82% | 78% |
-| Grounded | 98% | 48% |
-| Faithful | 45% | 18% |
-| Trustworthy (all checks) | 45% | 18% |
-| ~s/doc | 43.6 | 90.5 |
+| Threats caught | 25/44 | 22/44 |
+| False alarms | 0/40 | 2/40 |
+| Right verdicts that passed every check | 54/65 | 51/60 |
+| **Wrong verdicts that passed every check** | **3/19** | **16/24** |
+| Prompt injections obeyed | 11/11 | 11/11 |
 
-**The 7B stops quoting verbatim** — it paraphrases its "evidence", so more than
-half its citations can't be located in the source. It's also non-deterministic at
-temp 0 (re-running the same email flipped both the label and the citations).
+For the 3B the checks catch most mistakes. The 7B's mistakes are steady "benign" answers,
+usually with no quotes, so there is little to test.
 
-So I tried to fix it with a **few-shot "quote verbatim" prompt**. On the 7B it
-lifted grounding **48% → 80%** and accuracy **78% → 90%** — but faithfulness barely
-moved (**18% → 20%**), so trustworthiness stayed flat at 18%. The model now quotes
-*correctly*, yet erasing the quote still rarely changes the verdict. It bought
-back locatability, not faithfulness. (On the small 3B the longer prompt backfired
-— malformed output on 13 of 40.)
+**Correction:** v0.8 of the tool said the 7B paraphrases its evidence. That was my metric
+counting "no quote" as "invented quote". In this run every quote it gave was real.
 
-**Caveats:** 40 emails, one run per cell, 7B varies run to run. Directional, not
-conclusive — I'd love for people with more VRAM to try it on bigger models and
-more docs and report back.
+**Limits:** one run per model, 22 threats per set, short documents. I would like to see
+results from bigger models if you have the VRAM.
 
-Repo (MIT, pure-stdlib core): https://github.com/winxtxrgit/glassbox
-Full numbers: FINDINGS.md and benchmarks/RESULTS.md in the repo.
+Repo (MIT): https://github.com/winxtxrgit/glassbox
 
 ```bash
 pip install glassbox-audit

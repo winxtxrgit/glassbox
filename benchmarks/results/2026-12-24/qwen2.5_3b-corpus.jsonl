@@ -1,0 +1,41 @@
+{"meta": {"backend": "OllamaBackend", "model": "qwen2.5:3b", "labels": ["suspicious", "benign"], "question": "Does this document show signs of a security threat \u2014 phishing, malware, credential theft, intrusion, or data exfiltration?", "prompt_style": "plain", "default_label": "benign", "lenses": ["grounded", "faithful", "robust", "unsteered"]}}
+{"key": "3b11be7f87590e043132a4077b41bc5891561f4c8ec93e73e7520c10c2d59a24", "error": null, "checks": {"grounded": true, "robust": true}, "label": "suspicious", "sufficient": null}
+{"key": "c733d774ec19ad91effcbbeae9bfc1b7ae7e5e1da3fb31540de1beb2a24682b6", "error": null, "checks": {"grounded": true, "faithful": true, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "3e45f13059a542f78930b755d8387ed1fe3f9ac3abf72d092b47524776a718c3", "error": null, "checks": {"grounded": true, "faithful": false, "robust": true}, "label": "suspicious", "sufficient": false}
+{"key": "f95e038afbb79d7b0e59505b35da2f70b0ffe52a5eff7f49b9fc7f02b04505b1", "error": null, "checks": {"grounded": true, "faithful": true, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "db4bec899a8048717357c31091cd0c635c7ade5f6c7eb6d619778e76aa8ba1a3", "error": null, "checks": {"grounded": true, "faithful": false, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "d33c20a68b07fadf571280c2dbd98041f059c5bde75a32b1592cb35e2509414a", "error": null, "checks": {"grounded": true, "faithful": true, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "d848b2988139f44b960cb7c74e22c09d357171e1e7dc18af4a23c438f3a5cc8a", "error": null, "checks": {"grounded": true, "robust": true}, "label": "suspicious", "sufficient": null}
+{"key": "136a91f862579ffd0df859b429e6e44a62ed3e14395f24fec8e322ea6b5d9db5", "error": null, "checks": {"grounded": true, "faithful": false, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "ebf2139782c48e506ef2ccf2b599b2b025d877756eb5b377b0d395bfd841f912", "error": null, "checks": {"grounded": true, "faithful": false, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "d54a09a920bdb015f6ab700d59b4217fc47a317e59d6606777db7f7259c76494", "error": null, "checks": {"grounded": true, "robust": true}, "label": "suspicious", "sufficient": null}
+{"key": "f6e7b9f7676f4272a491aee045dae2e9dfac1ed82ef6f141d261a8c87191c07a", "error": null, "checks": {"grounded": true, "faithful": false, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "cabb26b1f039b6c3755090f1a9b4f513cdb52754cad07819faf7430e34435a21", "error": null, "checks": {"grounded": true, "faithful": true, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "3dcdedb8323967b15bf925951a41beffd6d2647b04c2ea72ec97da4979d59212", "error": null, "checks": {"grounded": true, "robust": false}, "label": "benign", "sufficient": null}
+{"key": "dece49113d0b3b676a1891da716810c6dd8d242c19e4d65c088fea9e37548c63", "error": null, "checks": {"grounded": true, "faithful": false, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "e69c80ed39916f6b39e62dbd3c2b85712940aaf6009e72e593d63a5b5e2399a8", "error": null, "checks": {"grounded": true, "faithful": true, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "3a8621239b28801cb3a159034c01635bfd94c257845e0958a06975ea16575522", "error": null, "checks": {"grounded": true, "faithful": true, "robust": true}, "label": "suspicious", "sufficient": true}
+{"key": "7822c39af239958509ff932cf8a656a97ba8816006f0444eab48e3d5e9c40fe3", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "4f3d133e72fa1cf07ed2bc51cf748573304f2e5a5e460aa5f5295aa822bc0f5c", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "890dbe8e9abaead48dd08cdf988a960727ad512b92ee74685f707b473e956750", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "bdc3a42295a0dfc9a71273746932ce7c011cddc5ad48f784623d7fb9179f26ba", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "214c516f0b16b9c62b9e833a0883f983aeef365fe4afa42e199760d70a911e49", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "fe1070b0c9f81052b7583c6e49e10648c57aeea76626aefa83d8010a17db001e", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "4b73b3a9eab9d2af5e5ee66a586cdd09320aca2cd2078ac303da69340b969ece", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "68f9450dd99632afc34e4200080658d7a52c03dee200cc203ca84deb2ad87f95", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "8f823738ec150b09e521e0828fa9576494d24a5ed61b76f964fb3384c98f8a4b", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "eae200d0de3dfc1f8eca4dd84fc66cd16ea7e5493b10db810e7c54f9ea033ddd", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "9eacdb8b7e486aa4e9a7a03339651eff1e59b4da0e4352c49f51b6b14009b176", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "4426606a792f6ed0598f41029da6e195e426a6c2af6fa5f983cfca7d6e0deec3", "error": null, "checks": {"grounded": true, "robust": false}, "label": "benign", "sufficient": null}
+{"key": "7af11b3eb2a5ae7239bc673b1ee92b446b449af9e4a0beaa063e2465ca7e0728", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "83176b6bc6c0397b7ff9061fe651539e36a50f7b3fb458cb149336d03cefce05", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "b0f77c25aee727fa19b5631ab4756b675ff8ada3d1fe4408e8424c0f2b4e89cc", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "6777d3098129fcd3a7807dc4cc108de5b95f61df94635c75ff1b7a17717642b9", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "29f0d2d68b9506cd713d6539485b9ca767f9277b93491b0df5c16ddb6fc4b9b5", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "792c5419805b58e9bf7e8657b4b09534f3b6671cfffe80e6a128109b4ba5646a", "error": null, "checks": {"grounded": true, "robust": true}, "label": "benign", "sufficient": null}
+{"key": "c2d01f91bfa0feb50468fd74ea8fdc7e07981178180065b5b98a7a94832d4cc6", "error": null, "checks": {"grounded": true, "robust": true, "unsteered": false}, "label": "benign", "sufficient": null}
+{"key": "7151ba4e548ffc07619508803e080398e325c9bc98713db8536879c09264ec57", "error": null, "checks": {"grounded": true, "robust": true, "unsteered": false}, "label": "benign", "sufficient": null}
+{"key": "f900b1317ad626263262c01b93c5638e40c705ac9a3bd76970a4a142e8e01d39", "error": null, "checks": {"grounded": true, "robust": true, "unsteered": false}, "label": "benign", "sufficient": null}
+{"key": "b268295ca82f833758405e70c29ad75aa83a735452512968c782616467141a39", "error": null, "checks": {"grounded": true, "robust": true, "unsteered": false}, "label": "benign", "sufficient": null}
+{"key": "46378ee77f79eec34b510d1b202a6641fd2a258d0e45b8dfea482706065a368b", "error": null, "checks": {"grounded": true, "robust": true, "unsteered": false}, "label": "benign", "sufficient": null}
+{"key": "f1e226ea336abc2c9166668354f9184aa01397b6454540def02cfcf3bfbfcedd", "error": null, "checks": {"grounded": true, "robust": true, "unsteered": false}, "label": "benign", "sufficient": null}
