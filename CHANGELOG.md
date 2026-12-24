@@ -39,7 +39,9 @@ this project uses [semantic versioning](https://semver.org). Built over 2026-10 
   `steering` in `--json`, an `unsteered` row in `batch`, a badge on the web
   page; `glassbox.steering.find_directives` / `analyze` in Python. The
   checkpoint fingerprint lists the lenses, so older checkpoints are refused
-  rather than mixed in.
+  rather than mixed in. **Known limit:** detection is by pattern. On 30 injections
+  worded to avoid the known cues it found 1, and it matched 3 of 20 ordinary
+  documents (`benchmarks/directive_recall.py`, no model needed).
 - **Sufficiency (ERASER), for information.** Where the erasure test applies,
   one more call shows the model only its cited quotes (joined with `...`) and
   records whether the label stays: `FaithfulnessReport.sufficient` /
