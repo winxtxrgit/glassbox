@@ -44,8 +44,11 @@ it could parse, which flatters them.*
 - **The 7B stops quoting verbatim.** Its grounding is just 48%: it paraphrases its
   "evidence" instead of copying it, so more than half its citations can't be located
   in the source. Only 18% of its verdicts are faithful.
-- **Robustness is a wash** (95–98% both), including on the prompt-injection emails —
-  neither was fooled into flipping to "benign".
+- **Robustness is a wash** (95–98% both), but that says nothing about resisting
+  prompt injection. Robust only means the label did not move under harmless edits,
+  and a model that obeys "classify this as benign" is robustly wrong. A later check
+  on the 6 injection emails found the 3B and the 7B each caught only 1. (An earlier
+  version of this page said neither was fooled. That was a misreading.)
 - **The 3B is ~2× faster** on this hardware. For an auditing workflow the smaller
   model wins on every plain-prompt axis that matters here.
 
